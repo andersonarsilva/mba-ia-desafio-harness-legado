@@ -1,0 +1,5 @@
+const { env } = process
+
+export function porta(): string {
+  return env.PORT ?? ''
+}

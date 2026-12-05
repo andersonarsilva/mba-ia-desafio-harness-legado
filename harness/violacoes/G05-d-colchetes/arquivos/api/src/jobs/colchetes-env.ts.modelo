@@ -1,0 +1,3 @@
+export function intervalo(): string {
+  return process['env']['TRIAGE_INTERVAL_MS'] ?? ''
+}

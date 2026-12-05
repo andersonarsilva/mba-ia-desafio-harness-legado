@@ -1,0 +1,5 @@
+import type { User } from '@prisma/client'
+
+export function nomeDo(usuario: User): string {
+  return usuario.name
+}

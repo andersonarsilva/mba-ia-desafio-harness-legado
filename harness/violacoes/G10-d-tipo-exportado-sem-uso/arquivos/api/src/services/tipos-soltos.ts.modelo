@@ -1,0 +1,5 @@
+export type Sobra = { id: number }
+
+export function usado(): number {
+  return 1
+}
