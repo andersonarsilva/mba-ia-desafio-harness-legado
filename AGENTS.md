@@ -9,6 +9,8 @@ Este arquivo é o índice. O detalhe está nos arquivos citados no fim.
 - Rodar `npm start` de novo é seguro: reaproveita o que já está no ar.
 - Derrubar esta cópia: `npm stop`. Não afeta outras cópias. Nunca use `kill -9` em processo que não é seu.
 - Outra cópia isolada (portas, banco, anexos e worker próprios): `git worktree add ../outra && cd ../outra && npm start`.
+- Descartar uma cópia de vez (o `npm stop` preserva os dados): `npm stop`, depois `docker volume rm balcao-<id>_pgdata`
+  (`<id>` = nome da cópia impresso pelo `npm start`) e, se for worktree, `git worktree remove ../outra` na cópia principal.
 - Estado e logs da cópia ficam em `.balcao/` (logs em `.balcao/logs/`, criados pelo `npm start`).
 - A IA roda em modo fake por padrão, sem chave.
 

@@ -8,10 +8,10 @@ Agente usado: Claude Code (Claude Opus 5.5).
 
 - **O que aconteceu**: ao escrever a R1 (sem porta fixa fora de `config/`), o agente usou o seletor `Literal[value=/^(4000|5173|5432)$/]`. O esquery só aplica regex a valores do tipo string, então a porta numérica de `api/src/main.ts` (`process.env.PORT || 4000`) passava sem aviso. Os gates continuavam verdes para exatamente o caso que a regra existia para barrar. O erro foi percebido ao conferir, linha a linha, a saída da primeira rodada.
 - **Mudança no harness**: o seletor passou a olhar o texto do literal (`Literal[raw=...]`), e a suíte versionada `harness/violacoes/` ganhou o exemplo `R1-b-porta-fixa-na-api`, que planta `export const PORTA_PADRAO = 4000`. Se a regra regredir, `bash harness/verificar.sh . "npm run gates" R1` acusa `NÃO BARRADA`. O `AGENTS.md` e o README mandam rodar essa suíte sempre que a configuração de um gate mudar.
-- **Commit**: `fe439dd`
+- **Commit**: `046c944`
 
 ## 2. Edição com `sed` corrompeu a configuração do ESLint
 
 - **O que aconteceu**: para ajustar o seletor da R1, o agente editou `eslint.config.mjs` com `sed`. As aspas do padrão substituído fecharam a string JavaScript no meio, e o arquivo deixou de carregar. A checagem rápida que o agente rodou em seguida (`npx eslint ... | grep R1`) não imprimiu nada, o que parecia "nenhuma violação". O erro só apareceu ao abrir o arquivo.
 - **Mudança no harness**: o `AGENTS.md` passou a orientar que configuração de gate se edita com o editor, nunca com `sed`, e que depois as duas suítes (`kit-gates/verificar.sh` e `harness/verificar.sh`) precisam terminar com tudo `barrada`. Uma proteção do `scripts/gates.mjs` também cobre esse caso: uma ferramenta que sai com erro sem reportar violações reconhecíveis vira uma linha de violação (`G2 (eslint) falhou ao executar: ...`). Os gates nunca passam em silêncio.
-- **Commit**: `a8f9371`
+- **Commit**: `0b8133b`
