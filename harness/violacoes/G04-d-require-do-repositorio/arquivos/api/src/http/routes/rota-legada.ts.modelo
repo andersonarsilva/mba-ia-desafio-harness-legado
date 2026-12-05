@@ -1,0 +1,5 @@
+const repo = require('../../repositories/prisma')
+
+export function cliente(): unknown {
+  return repo.prisma
+}

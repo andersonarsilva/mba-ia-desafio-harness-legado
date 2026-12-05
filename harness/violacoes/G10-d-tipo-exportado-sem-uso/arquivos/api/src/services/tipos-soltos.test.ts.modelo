@@ -1,0 +1,6 @@
+import { expect, it } from 'vitest'
+import { usado } from './tipos-soltos'
+
+it('usa a função', () => {
+  expect(usado()).toBe(1)
+})

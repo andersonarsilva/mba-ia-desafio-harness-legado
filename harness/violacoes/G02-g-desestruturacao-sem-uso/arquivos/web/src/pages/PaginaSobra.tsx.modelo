@@ -1,0 +1,4 @@
+export default function PaginaSobra({ titulo, extra }: { titulo: string; extra: string }) {
+  const { length } = titulo
+  return <h1>{titulo}</h1>
+}

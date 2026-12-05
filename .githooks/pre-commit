@@ -1,0 +1,12 @@
+#!/bin/sh
+# Ativado pelo `npm start` (git config core.hooksPath .githooks).
+# Roda os gates e bloqueia o commit se qualquer um falhar, entre eles:
+#   G1  tipos  -> tsc --noEmit em api/ e web/
+#   G2  lint   -> eslint em api/ e web/ (any explícito, variável/import sem uso; também G5 e R1)
+#   G3 testes unitários, G4/G6-G9/R2 camadas e ciclos, G10 código morto
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if ! node scripts/gates.mjs; then
+  echo
+  echo "Commit bloqueado: corrija as violações acima (uma linha por violação: REGRA arquivo)."
+  exit 1
+fi

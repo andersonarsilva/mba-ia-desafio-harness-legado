@@ -1,0 +1,5 @@
+import type { Options } from 'multer'
+
+export function limite(opcoes: Options): number {
+  return opcoes.limits?.fileSize ?? 0
+}

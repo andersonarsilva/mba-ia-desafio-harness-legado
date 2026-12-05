@@ -1,0 +1,5 @@
+import { expect, it } from 'vitest'
+
+it('resolve o valor certo', async () => {
+  await expect(Promise.resolve(1)).resolves.toBe(2)
+})

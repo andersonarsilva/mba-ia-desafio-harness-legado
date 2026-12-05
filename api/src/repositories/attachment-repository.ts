@@ -1,5 +1,5 @@
-import { Attachment } from '@prisma/client'
 import { prisma } from './prisma'
+import { Attachment } from '../domain/ticket'
 
 export type NewAttachment = {
   ticketId: string
@@ -15,7 +15,7 @@ export interface AttachmentRepository {
   findById(id: string): Promise<Attachment | null>
 }
 
-export class PrismaAttachmentRepository implements AttachmentRepository {
+class PrismaAttachmentRepository implements AttachmentRepository {
   create(data: NewAttachment) {
     return prisma.attachment.create({ data })
   }

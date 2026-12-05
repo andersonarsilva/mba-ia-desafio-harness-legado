@@ -1,0 +1,5 @@
+import { env } from 'node:process'
+
+export function chave(): string {
+  return env.OPENAI_API_KEY ?? ''
+}

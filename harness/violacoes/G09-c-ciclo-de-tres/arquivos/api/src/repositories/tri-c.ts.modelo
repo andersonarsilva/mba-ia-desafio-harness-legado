@@ -1,0 +1,5 @@
+import { a } from './tri-a'
+
+export function c(n: number): number {
+  return n > 0 ? a(n - 1) : 0
+}
