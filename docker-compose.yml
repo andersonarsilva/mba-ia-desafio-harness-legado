@@ -17,3 +17,9 @@ services:
 
 volumes:
   pgdata:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${BALCAO_DB_SUBNET:-10.231.0.0/24}

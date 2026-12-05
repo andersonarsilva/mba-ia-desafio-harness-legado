@@ -104,12 +104,19 @@ export async function isPortFree(port) {
   return canListen(port)
 }
 
+// Docker picks bridge subnets without looking at host routes, so a VPN route can hijack one (it happened
+// with 172.30.0.0/16). Each copy gets its own /24 in a rarely used range, derived from its unique port block.
+function subnetFor(dbPort) {
+  const block = Math.abs(Math.round((dbPort - 5432) / 10)) % 256
+  return `10.231.${block}.0/24`
+}
+
 export function compose(id, dbPort, args, options = {}) {
   return spawnSync('docker', ['compose', '-p', composeProject(id), '-f', COMPOSE_FILE, ...args], {
     cwd: ROOT,
     encoding: 'utf8',
     stdio: options.stdio ?? 'pipe',
-    env: { ...process.env, BALCAO_DB_PORT: String(dbPort), BALCAO_DB_NAME: databaseName(id) },
+    env: { ...process.env, BALCAO_DB_PORT: String(dbPort), BALCAO_DB_NAME: databaseName(id), BALCAO_DB_SUBNET: subnetFor(dbPort) },
   })
 }
 
