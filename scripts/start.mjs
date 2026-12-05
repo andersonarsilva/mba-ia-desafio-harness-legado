@@ -1,5 +1,4 @@
 import { spawn, spawnSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import {
@@ -20,6 +19,7 @@ import {
   sleep,
   writeState,
 } from './lib/instance.mjs'
+import { ensureDependencies, ensurePrismaClient, run } from './lib/setup.mjs'
 
 const BASE_PORTS = { api: 4000, web: 5173, db: 5432 }
 const PORT_STEP = 10
@@ -28,27 +28,6 @@ const READY_TIMEOUT_MS = 120_000
 
 function step(message) {
   console.log(`• ${message}`)
-}
-
-function run(command, args, options) {
-  const result = spawnSync(command, args, { encoding: 'utf8', ...options })
-  if (result.status !== 0) {
-    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`.trim()
-    throw new Error(`Falhou: ${command} ${args.join(' ')} (em ${path.relative(ROOT, options.cwd) || '.'})\n${output}`)
-  }
-  return result
-}
-
-function ensureDependencies(dir) {
-  const lockFile = path.join(dir, 'package-lock.json')
-  if (!existsSync(lockFile)) return
-  const lockHash = createHash('sha1').update(readFileSync(lockFile)).digest('hex')
-  const stamp = path.join(dir, 'node_modules', '.balcao-lock-hash')
-  if (existsSync(stamp) && readFileSync(stamp, 'utf8') === lockHash) return
-  step(`Instalando dependências em ${path.relative(ROOT, dir) || 'raiz'} (npm ci)...`)
-  run('npm', ['ci', '--no-audit', '--no-fund', '--loglevel=error'], { cwd: dir })
-  mkdirSync(path.dirname(stamp), { recursive: true })
-  writeFileSync(stamp, lockHash)
 }
 
 async function resolvePorts(id, state) {
@@ -140,9 +119,8 @@ async function main() {
   mkdirSync(LOG_DIR, { recursive: true })
   mkdirSync(UPLOAD_DIR, { recursive: true })
 
-  for (const dir of [ROOT, API_DIR, WEB_DIR]) ensureDependencies(dir)
-  step('Gerando o Prisma Client...')
-  run(path.join(API_DIR, 'node_modules', '.bin', 'prisma'), ['generate'], { cwd: API_DIR })
+  for (const dir of [ROOT, API_DIR, WEB_DIR]) ensureDependencies(dir, { log: step })
+  ensurePrismaClient({ log: step })
 
   const ports = await resolvePorts(id, state)
   const env = apiEnvironment(id, ports)

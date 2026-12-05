@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 export const API_DIR = path.join(ROOT, 'api')
 export const WEB_DIR = path.join(ROOT, 'web')
-export const STATE_DIR = path.join(ROOT, '.balcao')
+const STATE_DIR = path.join(ROOT, '.balcao')
 export const LOG_DIR = path.join(STATE_DIR, 'logs')
 export const UPLOAD_DIR = path.join(STATE_DIR, 'uploads')
 const STATE_FILE = path.join(STATE_DIR, 'state.json')
@@ -28,7 +28,7 @@ export function instanceId() {
   return `${base}-${hash}`
 }
 
-export function composeProject(id) {
+function composeProject(id) {
   return `balcao-${id}`
 }
 
